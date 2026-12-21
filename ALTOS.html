@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALTOS — Premium Footwear</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #111827;
+      --accent: #d97706;
+      --border: #e5e7eb;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    /* Festive Banner */
+    .offer-banner {
+      background: linear-gradient(90deg, #b45309, #d97706);
+      color: #fff;
+      text-align: center;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+    .offer-banner.hidden { display: none; }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hotline-badge {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    select, button, input, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .lang-select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: #dc2626; color: #fff; }
+
+    /* Hero */
+    .hero {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 48px 28px;
+      background: linear-gradient(135deg, #111827 0%, #374151 100%);
+      color: #fff;
+      border-radius: 16px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 10px; letter-spacing: 1px; }
+    .hero p { color: #d1d5db; max-width: 600px; margin: 0 auto 20px; }
+
+    /* Container & Sections */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 60px; }
+    .section-title { font-size: 1.4rem; margin: 28px 0 14px; display: flex; align-items: center; gap: 8px; }
+
+    /* Categories */
+    .categories {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .cat-btn {
+      padding: 8px 18px;
+      border-radius: 25px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .cat-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+    .card-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: #e5e7eb;
+    }
+    .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+    .card-cat { font-size: 0.75rem; text-transform: uppercase; color: var(--accent); font-weight: 700; letter-spacing: 0.5px; }
+    .card-title { font-size: 1.1rem; font-weight: 700; margin: 4px 0; }
+    .card-price { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
+    .card-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+    .card-actions { margin-top: auto; display: flex; gap: 8px; }
+    .card-actions button { flex: 1; }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .modal h2 { margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    /* Reviews */
+    .review-list { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .review-item {
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .stars { color: #d97706; font-weight: bold; }
+
+    /* Admin List */
+    .admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    footer {
+      background: var(--primary);
+      color: #d1d5db;
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 0.9rem;
+    }
+    footer strong { color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- Festive Offer Banner -->
+  <div id="offerBanner" class="offer-banner">
+    <span id="offerText">🎉 Festive Season Offer: Up to 20% OFF on selected ALTOS shoes!</span>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">ALTOS</a>
+      <div class="nav-right">
+        <a id="hotlineLink" href="tel:0754469243" class="hotline-badge">📞 Hotline: 0754469243</a>
+        <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+          <option value="en">English</option>
+          <option value="si">සිංහල</option>
+          <option value="ta">தமிழ்</option>
+        </select>
+        <button class="btn btn-outline" onclick="openAdminModal()">⚙️ Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="container">
+    <section class="hero">
+      <h1 id="heroTitle">Step Into Style with ALTOS</h1>
+      <p id="heroSubtitle">Discover premium footwear tailored to your style. Order directly via WhatsApp with fast island-wide delivery.</p>
+      <a href="#catalog" class="btn btn-accent" id="heroBtn" style="text-decoration:none; display:inline-block;">Shop Collection</a>
+    </section>
+
+    <!-- Personalized Recommendations (Algorithm) -->
+    <div id="recSection" style="display:none;">
+      <h2 class="section-title" id="recTitle">✨ Recommended For You</h2>
+      <div id="recGrid" class="grid"></div>
+    </div>
+
+    <!-- Main Catalog -->
+    <h2 class="section-title" id="catalog">🛍️ Shoe Categories</h2>
+    <div class="categories" id="categoryBar"></div>
+    <div id="productGrid" class="grid"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p><strong id="footerBrand">ALTOS Footwear</strong> | <span id="footerHotlineLabel">Hotline</span>: <strong id="footerHotline">0754469243</strong></p>
+    <p style="margin-top:6px; font-size:0.8rem;">© 2026 ALTOS. All rights reserved.</p>
+  </footer>
+
+  <!-- Order Modal -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('orderModal')">&times;</button>
+      <h2 id="orderModalTitle">Order Shoes</h2>
+      <p id="orderProductInfo" style="margin-bottom:14px; font-weight:600; color:var(--accent);"></p>
+      <form onsubmit="submitOrder(event)">
+        <div class="form-group">
+          <label id="lblName">Full Name</label>
+          <input type="text" id="custName" required placeholder="e.g., Kamal Perera" />
+        </div>
+        <div class="form-group">
+          <label id="lblAddress">Delivery Address</label>
+          <textarea id="custAddress" rows="2" required placeholder="No. 12, Main Street, Colombo"></textarea>
+        </div>
+        <div class="form-group">
+          <label id="lblPhone">Phone Number</label>
+          <input type="tel" id="custPhone" required placeholder="07X XXX XXXX" />
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%;" id="btnConfirmOrder">Send Order to 0754469243</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reviews Modal -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('reviewModal')">&times;</button>
+      <h2 id="reviewModalTitle">Customer Reviews</h2>
+      <p id="reviewProductInfo" style="margin-bottom:12px; font-weight:600;"></p>
+      <form onsubmit="submitReview(event)">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="revName" required placeholder="Your name" />
+        </div>
+        <div class="form-group">
+          <label>Rating</label>
+          <select id="revRating">
+            <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+            <option value="4">⭐⭐⭐⭐ (4/5)</option>
+            <option value="3">⭐⭐⭐ (3/5)</option>
+            <option value="2">⭐⭐ (2/5)</option>
+            <option value="1">⭐ (1/5)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Comment</label>
+          <textarea id="revComment" rows="2" required placeholder="Share your feedback about this shoe..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Post Review</button>
+      </form>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('adminModal')">&times;</button>
+      <h2>⚙️ Admin Panel (Edit Website)</h2>
+
+      <div class="form-group">
+        <label>Hotline / Order Number</label>
+        <input type="text" id="adminHotline" />
+      </div>
+      <div class="form-group">
+        <label>Festive Offer Banner Text</label>
+        <input type="text" id="adminOfferText" />
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="adminOfferShow" style="width:auto;" />
+        <label style="margin:0;">Show Festive Offer Banner</label>
+      </div>
+      <button class="btn btn-primary" onclick="saveSiteSettings()" style="width:100%; margin-bottom:20px;">Save Site Settings</button>
+
+      <h3 style="margin-bottom:10px; border-top:1px solid var(--border); padding-top:14px;">➕ Add New Shoe</h3>
+      <form onsubmit="addNewProduct(event)">
+        <div class="form-group">
+          <label>Shoe Name</label>
+          <input type="text" id="newName" required placeholder="e.g., ALTOS Air Runner" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="newCat">
+            <option value="Sneakers">Sneakers</option>
+            <option value="Formal">Formal</option>
+            <option value="Casual">Casual</option>
+            <option value="Sports">Sports</option>
+            <option value="Sandals">Sandals</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Price (LKR)</label>
+          <input type="number" id="newPrice" required placeholder="6500" />
+        </div>
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="url" id="newImg" placeholder="https://..." />
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%;">Add Shoe</button>
+      </form>
+
+      <h3 style="margin:20px 0 8px;">Manage Products</h3>
+      <div id="adminProductList"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Translations ---
+    const translations = {
+      en: {
+        heroTitle: "Step Into Style with ALTOS",
+        heroSubtitle: "Discover premium footwear tailored to your style. Order directly via WhatsApp with fast island-wide delivery.",
+        heroBtn: "Shop Collection",
+        recTitle: "✨ Recommended For You",
+        catalog: "🛍️ Shoe Categories",
+        orderBtn: "Order Now",
+        reviewBtn: "Reviews",
+        orderModalTitle: "Order Shoes",
+        lblName: "Full Name",
+        lblAddress: "Delivery Address",
+        lblPhone: "Phone Number",
+        btnConfirmOrder: "Send Order to",
+        footerHotlineLabel: "Hotline"
+      },
+      si: {
+        heroTitle: "ALTOS සමඟ සුපිරි විලාසිතාවට පිවිසෙන්න",
+        heroSubtitle: "ඔබේ රුචිකත්වයට ගැලපෙන උසස් තත්ත්වයේ සපත්තු තෝරාගෙන WhatsApp හරහා ඉක්මනින් ඇණවුම් කරන්න.",
+        heroBtn: "සපත්තු බලන්න",
+        recTitle: "✨ ඔබට නිර්දේශ කරන ලද",
+        catalog: "🛍️ සපත්තු වර්ග",
+        orderBtn: "ඇණවුම් කරන්න",
+        reviewBtn: "අදහස්",
+        orderModalTitle: "සපත්තු ඇණවුම් කරන්න",
+        lblName: "සම්පූර්ණ නම",
+        lblAddress: "ලිපිනය",
+        lblPhone: "දුරකථන අංකය",
+        btnConfirmOrder: "ඇණවුම යවන්න:",
+        footerHotlineLabel: "දුරකථන අංකය"
+      },
+      ta: {
+        heroTitle: "ALTOS உடன் ஸ்டைலாக நடையிடுங்கள்",
+        heroSubtitle: "உங்களுக்கு ஏற்ற சிறந்த காலணிகளைத் தேர்ந்தெடுத்து WhatsApp மூலம் உடனே ஆர்டர் செய்யுங்கள்.",
+        heroBtn: "தொகுப்பைப் பார்க்க",
+        recTitle: "✨ உங்களுக்குப் பரிந்துரைக்கப்படுபவை",
+        catalog: "🛍️ காலணி வகைகள்",
+        orderBtn: "ஆர்டர் செய்க",
+        reviewBtn: "விமர்சனங்கள்",
+        orderModalTitle: "காலணி ஆர்டர்",
+        lblName: "முழுப் பெயர்",
+        lblAddress: "முகவரி",
+        lblPhone: "தொலைபேசி எண்",
+        btnConfirmOrder: "ஆர்டரை அனுப்புக:",
+        footerHotlineLabel: "தொடர்பு எண்"
+      }
+    };
+
+    let currentLang = 'en';
+    let selectedCategory = 'All';
+    let activeProductId = null;
+
+    // --- Default Data ---
+    const defaultSettings = {
+      hotline: "0754469243",
+      offerText: "🎉 Festive Season Offer: Up to 20% OFF on selected ALTOS shoes!",
+      offerShow: true
+    };
+
+    const defaultProducts = [
+      { id: 1, name: "ALTOS Urban Runner", category: "Sneakers", price: 6900, img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80", reviews: [{ name: "Nimal", rating: 5, comment: "Super comfortable and stylish!" }] },
+      { id: 2, name: "ALTOS Executive Leather", category: "Formal", price: 9500, img: "https://images.unsplash.com/photo-1614252369475-531eba835eb1?w=600&q=80", reviews: [{ name: "Kasun", rating: 5, comment: "Perfect for office wear." }] },
+      { id: 3, name: "ALTOS Cloud Slip-On", category: "Casual", price: 5200, img: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=600&q=80", reviews: [] },
+      { id: 4, name: "ALTOS Pro Sprint", category: "Sports", price: 8400, img: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600&q=80", reviews: [] },
+      { id: 5, name: "ALTOS Breeze Sandal", category: "Sandals", price: 3400, img: "https://images.unsplash.com/photo-1603487742131-4160ec999306?w=600&q=80", reviews: [] }
+    ];
+
+    // --- LocalStorage State ---
+    let settings = JSON.parse(localStorage.getItem('altos_settings')) || defaultSettings;
+    let products = JSON.parse(localStorage.getItem('altos_products')) || defaultProducts;
+    let userPrefs = JSON.parse(localStorage.getItem('altos_prefs')) || {}; // Algorithm tracker
+
+    function saveData() {
+      localStorage.setItem('altos_settings', JSON.stringify(settings));
+      localStorage.setItem('altos_products', JSON.stringify(products));
+      localStorage.setItem('altos_prefs', JSON.stringify(userPrefs));
+    }
+
+    // --- Language ---
+    function changeLanguage(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+      document.getElementById('heroTitle').innerText = t.heroTitle;
+      document.getElementById('heroSubtitle').innerText = t.heroSubtitle;
+      document.getElementById('heroBtn').innerText = t.heroBtn;
+      document.getElementById('recTitle').innerText = t.recTitle;
+      document.getElementById('catalog').innerText = t.catalog;
+      document.getElementById('orderModalTitle').innerText = t.orderModalTitle;
+      document.getElementById('lblName').innerText = t.lblName;
+      document.getElementById('lblAddress').innerText = t.lblAddress;
+      document.getElementById('lblPhone').innerText = t.lblPhone;
+      document.getElementById('btnConfirmOrder').innerText = `${t.btnConfirmOrder} ${settings.hotline}`;
+      document.getElementById('footerHotlineLabel').innerText = t.footerHotlineLabel;
+      renderProducts();
+      renderRecommendations();
+    }
+
+    // --- Settings Render ---
+    function applySettings() {
+      const banner = document.getElementById('offerBanner');
+      document.getElementById('offerText').innerText = settings.offerText;
+      banner.classList.toggle('hidden', !settings.offerShow);
+      const hotlineEl = document.getElementById('hotlineLink');
+      hotlineEl.innerText = `📞 Hotline: ${settings.hotline}`;
+      hotlineEl.href = `tel:${settings.hotline}`;
+      document.getElementById('footerHotline').innerText = settings.hotline;
+      document.getElementById('btnConfirmOrder').innerText = `${translations[currentLang].btnConfirmOrder} ${settings.hotline}`;
+    }
+
+    // --- Algorithm: Track User Interest ---
+    function trackInterest(category) {
+      userPrefs[category] = (userPrefs[category] || 0) + 1;
+      saveData();
+      renderRecommendations();
+    }
+
+    function renderRecommendations() {
+      const entries = Object.entries(userPrefs).sort((a, b) => b[1] - a[1]);
+      const recSection = document.getElementById('recSection');
+      const recGrid = document.getElementById('recGrid');
+      if (entries.length === 0) {
+        recSection.style.display = 'none';
+        return;
+      }
+      const topCat = entries[0][0];
+      const recommended = products.filter(p => p.category === topCat).slice(0, 3);
+      if (recommended.length === 0) {
+        recSection.style.display = 'none';
+        return;
+      }
+      recSection.style.display = 'block';
+      recGrid.innerHTML = recommended.map(createProductCard).join('');
+    }
+
+    // --- Categories & Products ---
+    function renderCategories() {
+      const cats = ['All', ...new Set(products.map(p => p.category))];
+      document.getElementById('categoryBar').innerHTML = cats.map(c =>
+        `<button class="cat-btn ${c === selectedCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      if (cat !== 'All') trackInterest(cat);
+      renderCategories();
+      renderProducts();
+    }
+
+    function createProductCard(p) {
+      const t = translations[currentLang];
+      const avg = p.reviews.length
+        ? (p.reviews.reduce((s, r) => s + r.rating, 0) / p.reviews.length).toFixed(1)
+        : "New";
+      return `
+        <div class="card">
+          <img class="card-img" src="${p.img || 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80'}" alt="${p.name}" />
+          <div class="card-body">
+            <span class="card-cat">${p.category}</span>
+            <div class="card-title">${p.name}</div>
+            <div class="card-price">LKR ${Number(p.price).toLocaleString()}</div>
+            <div class="card-meta">⭐ ${avg} (${p.reviews.length} reviews)</div>
+            <div class="card-actions">
+              <button class="btn btn-accent" onclick="openOrderModal(${p.id})">${t.orderBtn}</button>
+              <button class="btn btn-outline" onclick="openReviewModal(${p.id})">${t.reviewBtn}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProducts() {
+      const filtered = selectedCategory === 'All'
+        ? products
+        : products.filter(p => p.category === selectedCategory);
+      document.getElementById('productGrid').innerHTML = filtered.map(createProductCard).join('');
+    }
+
+    // --- Modals ---
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openOrderModal(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      activeProductId = id;
+      trackInterest(p.category);
+      document.getElementById('orderProductInfo').innerText = `${p.name} — LKR ${Number(p.price).toLocaleString()}`;
+      document.getElementById('orderModal').classList.add('open');
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const p = products.find(x => x.id === activeProductId);
+      const name = document.getElementById('custName').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+
+      // Convert Sri Lankan 07XXXXXXXX to 947XXXXXXXX for WhatsApp
+      let waNum = settings.hotline.replace(/\D/g, '');
+      if (waNum.startsWith('0')) waNum = '94' + waNum.slice(1);
+
+      const message =
+        `Hello ALTOS! I would like to order:\n` +
+        `👟 Item: ${p.name}\n` +
+        `💰 Price: LKR ${Number(p.price).toLocaleString()}\n` +
+        `👤 Name: ${name}\n` +
+        `📍 Address: ${address}\n` +
+        `📞 Phone: ${phone}`;
+
+      const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, '_blank');
+      closeModal('orderModal');
+      e.target.reset();
+    }
+
+    function openReviewModal(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      activeProductId = id;
+      trackInterest(p.category);
+      document.getElementById('reviewProductInfo').innerText = p.name;
+      renderReviewList(p);
+      document.getElementById('reviewModal').classList.add('open');
+    }
+
+    function renderReviewList(p) {
+      const list = document.getElementById('reviewList');
+      if (!p.reviews.length) {
+        list.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No reviews yet. Be the first to review!</p>`;
+        return;
+      }
+      list.innerHTML = p.reviews.map(r => `
+        <div class="review-item">
+          <div><strong>${r.name}</strong> <span class="stars">${'★'.repeat(r.rating)}</span></div>
+          <div>${r.comment}</div>
+        </div>
+      `).join('');
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      const p = products.find(x => x.id === activeProductId);
+      const name = document.getElementById('revName').value.trim();
+      const rating = Number(document.getElementById('revRating').value);
+      const comment = document.getElementById('revComment').value.trim();
+      p.reviews.unshift({ name, rating, comment });
+      saveData();
+      renderReviewList(p);
+      renderProducts();
+      renderRecommendations();
+      e.target.reset();
+    }
+
+    // --- Admin Panel ---
+    function openAdminModal() {
+      document.getElementById('adminHotline').value = settings.hotline;
+      document.getElementById('adminOfferText').value = settings.offerText;
+      document.getElementById('adminOfferShow').checked = settings.offerShow;
+      renderAdminProducts();
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    function saveSiteSettings() {
+      settings.hotline = document.getElementById('adminHotline').value.trim() || "0754469243";
+      settings.offerText = document.getElementById('adminOfferText').value.trim();
+      settings.offerShow = document.getElementById('adminOfferShow').checked;
+      saveData();
+      applySettings();
+      alert("Website settings saved!");
+    }
+
+    function addNewProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('newName').value.trim();
+      const category = document.getElementById('newCat').value;
+      const price = Number(document.getElementById('newPrice').value);
+      const img = document.getElementById('newImg').value.trim();
+      products.unshift({ id: Date.now(), name, category, price, img, reviews: [] });
+      saveData();
+      renderCategories();
+      renderProducts();
+      renderAdminProducts();
+      e.target.reset();
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      saveData();
+      renderCategories();
+      renderProducts();
+      renderRecommendations();
+      renderAdminProducts();
+    }
+
+    function renderAdminProducts() {
+      document.getElementById('adminProductList').innerHTML = products.map(p => `
+        <div class="admin-item">
+          <span><strong>${p.name}</strong> (${p.category}) — LKR ${p.price}</span>
+          <button class="btn btn-danger" style="padding:4px 10px;" onclick="deleteProduct(${p.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    // --- Init ---
+    applySettings();
+    renderCategories();
+    renderProducts();
+    renderRecommendations();
+  </script>
+</body>
+</html>
